@@ -25,8 +25,11 @@ struct Matriz
 void exibirTabela(struct ListaPontos *lista);
 void adquirirPontos(struct ListaPontos *lista);
 void criarMatriz(struct ListaPontos *lista, struct Matriz *matriz);
-void preencherMatriz(struct ListaPontos *lista, float** matriz);
+void preencherMatriz(struct ListaPontos *lista, struct Matriz *matriz);
+float calcularPotenciaX(struct ListaPontos *lista, int potencia);
+float calcularPotenciaXY(struct ListaPontos *lista, int potencia);
 void imprimirMatriz(struct Matriz *m);
+void liberarMatriz(struct Matriz *m);
 void pausar();
 
 int main() {
@@ -39,8 +42,10 @@ int main() {
     pausar();
 
     criarMatriz(&lista, &matriz);
+    preencherMatriz(&lista, &matriz);
     imprimirMatriz(&matriz);
 
+    liberarMatriz(&matriz);
     free(lista.pontos);
     return 0;
 }
@@ -80,9 +85,43 @@ void criarMatriz(struct ListaPontos *lista, struct Matriz *matriz)
     }
 }
 
-void preencherMatriz(struct ListaPontos *lista, float** matriz)
+void preencherMatriz(struct ListaPontos *lista, struct Matriz *matriz)
 {
-    
+    for (int i = 0; i < matriz->numLinhas; i++)
+    {
+        for (int j = 0; j < matriz->numColunas; j++)
+        {
+            if (j+1 == matriz->numColunas)
+            {
+                matriz->matriz[i][j] = calcularPotenciaXY(lista, i);
+            } 
+            else 
+            {
+                matriz->matriz[i][j] = calcularPotenciaX(lista, i+j);
+            }
+            
+        }
+    }
+}
+
+float calcularPotenciaX(struct ListaPontos *lista, int potencia) 
+{
+    float result = 0.0;
+    for (int i = 0; i < lista->tamanho; i++)
+    {
+        result += pow(lista->pontos[i].x, potencia);
+    } 
+    return result;
+}
+
+float calcularPotenciaXY(struct ListaPontos *lista, int potencia) 
+{
+    float result = 0.0;
+    for (int i = 0; i < lista->tamanho; i++)
+    {
+        result += lista->pontos[i].y * pow(lista->pontos[i].x, potencia);
+    } 
+    return result;
 }
 
 void imprimirMatriz(struct Matriz *m)
@@ -151,6 +190,16 @@ void exibirTabela(struct ListaPontos *lista)
     }
 
     printf("+\n");
+}
+
+void liberarMatriz(struct Matriz *m)
+{
+    for (int i = 0; i < m->numLinhas; i++)
+    {
+        free(m->matriz[i]);
+    }
+
+    free(m->matriz);
 }
 
 void pausar() {
