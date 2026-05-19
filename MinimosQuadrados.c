@@ -15,17 +15,31 @@ struct ListaPontos
     int grau;
 };
 
+struct Matriz
+{
+    float **matriz;
+    int numLinhas;
+    int numColunas;
+};
+
 void exibirTabela(struct ListaPontos *lista);
 void adquirirPontos(struct ListaPontos *lista);
+void criarMatriz(struct ListaPontos *lista, struct Matriz *matriz);
+void preencherMatriz(struct ListaPontos *lista, float** matriz);
+void imprimirMatriz(struct Matriz *m);
 void pausar();
 
 int main() {
     struct ListaPontos lista;
+    struct Matriz matriz;
     
     adquirirPontos(&lista);
     exibirTabela(&lista);
 
     pausar();
+
+    criarMatriz(&lista, &matriz);
+    imprimirMatriz(&matriz);
 
     free(lista.pontos);
     return 0;
@@ -50,6 +64,42 @@ void adquirirPontos(struct ListaPontos *lista) {
     }
 
     getchar();
+}
+
+void criarMatriz(struct ListaPontos *lista, struct Matriz *matriz) 
+{
+    int tamanhoLinha = lista->grau + 1;
+    int tamanhoColuna = lista->grau + 2; 
+    matriz->matriz = malloc(tamanhoLinha * sizeof(float *));
+    matriz->numLinhas = tamanhoLinha;
+    matriz->numColunas = tamanhoColuna;
+
+    for (int i = 0; i < tamanhoLinha; i++) 
+    {
+        matriz->matriz[i] = malloc(tamanhoColuna * sizeof(float));
+    }
+}
+
+void preencherMatriz(struct ListaPontos *lista, float** matriz)
+{
+    
+}
+
+void imprimirMatriz(struct Matriz *m)
+{
+    for (int i = 0; i < m->numLinhas; i++)
+    {
+        for (int j = 0; j < m->numColunas - 1; j++)
+        {
+            printf("%10.4f", m->matriz[i][j]);
+        }
+
+        printf(" | ");
+
+        printf("%10.4f", m->matriz[i][m->numColunas - 1]);
+
+        printf("\n");
+    }
 }
 
 void exibirTabela(struct ListaPontos *lista)
