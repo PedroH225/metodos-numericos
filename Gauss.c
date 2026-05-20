@@ -14,7 +14,7 @@ void imprimirMatriz(struct Matriz *matriz);
 void criarMatriz(struct Matriz *matriz, int tamanhoLinha, int tamanhoColuna);
 void liberarMatriz(struct Matriz *m);
 void executarGauss(struct Matriz *m);
-int remanejarMatriz(struct Matriz *m, int linhaAlvo);
+int remanejarMatriz(struct Matriz *m, int k);
 float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
 void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo);
 void pausar();
@@ -39,10 +39,6 @@ void executarGauss(struct Matriz *m) {
         {
 
             float multiplicador = identificarMultiplicador(m, k, linhaAlvo);
-            if (multiplicador == 0.0)
-            {
-                break;
-            }
 
             eliminarLinha(m, multiplicador, k, linhaAlvo);
 
@@ -57,33 +53,26 @@ void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo) 
     {
         m->matriz[linhaAlvo][j] -= multiplicador * m->matriz[k][j]; 
     }
-    
 }
 
 float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
     if (m->matriz[k][k] == 0.0)
     {
-        int sucesso = remanejarMatriz(m, linhaAlvo);
-
-        if (!sucesso)
-        {
-            printf("Nao foi encontrado pivô valido.\n");
-            return 0.0;
-        }
+        remanejarMatriz(m, k);
     }
 
     return m->matriz[linhaAlvo][k] / m->matriz[k][k];
 }
 
-int remanejarMatriz(struct Matriz *m, int linhaAlvo)
+int remanejarMatriz(struct Matriz *m, int k)
 {
     int sucesso = 0;
-    for (int i = linhaAlvo; i < m->numLinhas; i++)
+    for (int i = k + 1; i < m->numLinhas; i++)
     {
-        if (m->matriz[i][linhaAlvo] != 0.0)
+        if (m->matriz[i][k] != 0.0)
         {
-            float *temp = m->matriz[linhaAlvo];
-            m->matriz[linhaAlvo] = m->matriz[i];
+            float *temp = m->matriz[k];
+            m->matriz[k] = m->matriz[i];
             m->matriz[i] = temp;
 
             sucesso = 1;
