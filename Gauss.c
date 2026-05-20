@@ -13,6 +13,10 @@ void adquirirFuncoes(struct Matriz *matriz);
 void imprimirMatriz(struct Matriz *matriz);
 void criarMatriz(struct Matriz *matriz, int tamanhoLinha, int tamanhoColuna);
 void liberarMatriz(struct Matriz *m);
+void executarGauss(struct Matriz *m);
+int remanejarMatriz(struct Matriz *m, int linhaAlvo);
+float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
+void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo);
 void pausar();
 
 int main() {
@@ -20,9 +24,74 @@ int main() {
 
     adquirirFuncoes(&matriz);
     imprimirMatriz(&matriz);
+
+    executarGauss(&matriz);
     
     liberarMatriz(&matriz);
     return 0;
+}
+
+void executarGauss(struct Matriz *m) {
+    for (int k = 0; k < m->numLinhas - 1; k++)
+    {
+        int linhaAlvo = k + 1;
+        for (linhaAlvo; linhaAlvo < m->numLinhas; linhaAlvo++)
+        {
+
+            float multiplicador = identificarMultiplicador(m, k, linhaAlvo);
+            if (multiplicador == 0.0)
+            {
+                break;
+            }
+
+            eliminarLinha(m, multiplicador, k, linhaAlvo);
+
+            printf("(K-%d)Linha %d:", k+1, linhaAlvo);
+            imprimirMatriz(m);
+        }
+    }
+}
+
+void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo) {
+    for (int j = 0; j < m->numColunas; j++)
+    {
+        m->matriz[linhaAlvo][j] -= multiplicador * m->matriz[k][j]; 
+    }
+    
+}
+
+float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
+    if (m->matriz[k][k])
+    {
+        int sucesso = remanejarMatriz(m, linhaAlvo);
+
+        if (!sucesso)
+        {
+            printf("Nao foi encontrado pivô valido.\n");
+            return 0.0;
+        }
+    }
+
+    return m->matriz[k + 1][k] / m->matriz[k][k];
+}
+
+int remanejarMatriz(struct Matriz *m, int linhaAlvo)
+{
+    int sucesso = 0;
+    for (int i = linhaAlvo; i < m->numLinhas; i++)
+    {
+        if (m->matriz[i][linhaAlvo] != 0.0)
+        {
+            float *temp = m->matriz[linhaAlvo];
+            m->matriz[linhaAlvo] = m->matriz[i];
+            m->matriz[i] = temp;
+
+            sucesso = 1;
+            break;
+        }
+    }
+
+    return sucesso;
 }
 
 void adquirirFuncoes(struct Matriz *matriz) {
@@ -51,6 +120,7 @@ void adquirirFuncoes(struct Matriz *matriz) {
             scanf("%f", &matriz->matriz[i][j]); 
         }
     }
+    getchar();
 }
 
 void imprimirMatriz(struct Matriz *m)
@@ -68,6 +138,7 @@ void imprimirMatriz(struct Matriz *m)
 
         printf("| %10.3f |\n", m->matriz[i][m->numColunas - 1]);
     }
+    pausar();
 }
 
 void criarMatriz(struct Matriz *matriz, int tamanhoLinha, int tamanhoColuna) 
