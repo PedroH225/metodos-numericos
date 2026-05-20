@@ -22,6 +22,12 @@ struct Matriz
     int numColunas;
 };
 
+struct Result
+{
+    int sucesso;
+    float valor;
+};
+
 void exibirTabela(struct ListaPontos *lista);
 void adquirirPontos(struct ListaPontos *lista);
 void criarMatriz(struct ListaPontos *lista, struct Matriz *matriz);
@@ -30,6 +36,10 @@ float calcularPotenciaX(struct ListaPontos *lista, int potencia);
 float calcularPotenciaXY(struct ListaPontos *lista, int potencia);
 void imprimirMatriz(struct Matriz *m);
 void liberarMatriz(struct Matriz *m);
+void executarGauss(struct Matriz *m);
+int remanejarMatriz(struct Matriz *m, int k);
+struct Result identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
+void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo);
 void pausar();
 
 int main() {
@@ -44,6 +54,8 @@ int main() {
     criarMatriz(&lista, &matriz);
     preencherMatriz(&lista, &matriz);
     imprimirMatriz(&matriz);
+
+    executarGauss(&matriz);
 
     liberarMatriz(&matriz);
     free(lista.pontos);
@@ -128,17 +140,16 @@ void imprimirMatriz(struct Matriz *m)
 {
     for (int i = 0; i < m->numLinhas; i++)
     {
+        printf("|");
+
         for (int j = 0; j < m->numColunas - 1; j++)
         {
-            printf("%10.4f", m->matriz[i][j]);
+            printf("%10.3f ", m->matriz[i][j]);
         }
 
-        printf(" | ");
-
-        printf("%10.4f", m->matriz[i][m->numColunas - 1]);
-
-        printf("\n");
+        printf("| %10.3f |\n", m->matriz[i][m->numColunas - 1]);
     }
+    pausar();
 }
 
 void exibirTabela(struct ListaPontos *lista)
@@ -190,6 +201,70 @@ void exibirTabela(struct ListaPontos *lista)
     }
 
     printf("+\n");
+}
+
+void executarGauss(struct Matriz *m) {
+    for (int k = 0; k < m->numLinhas - 1; k++)
+    {
+        int linhaAlvo = k + 1;
+        for (linhaAlvo; linhaAlvo < m->numLinhas; linhaAlvo++)
+        {
+            struct Result result = identificarMultiplicador(m, k, linhaAlvo);
+            if (!result.sucesso)
+            {
+                printf("(K-%d)Pivô inexistente.", k+1);
+                return;
+            }
+
+            float multiplicador = result.valor;
+
+            eliminarLinha(m, multiplicador, k, linhaAlvo);
+
+            printf("(K-%d)Linha %d:", k+1, linhaAlvo);
+            imprimirMatriz(m);
+        }
+    }
+}
+
+void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo) {
+    for (int j = 0; j < m->numColunas; j++)
+    {
+        m->matriz[linhaAlvo][j] -= multiplicador * m->matriz[k][j]; 
+    }
+}
+
+struct Result identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
+    struct Result result;
+    if (m->matriz[k][k] == 0.0)
+    {
+        result.sucesso = remanejarMatriz(m, k);
+        result.valor = 0.0;
+        return result;
+    } 
+    result.sucesso = 1;
+    result.valor = m->matriz[linhaAlvo][k] / m->matriz[k][k];
+
+    return result;
+    
+}
+
+int remanejarMatriz(struct Matriz *m, int k)
+{
+    int sucesso = 0;
+    for (int i = k + 1; i < m->numLinhas; i++)
+    {
+        if (m->matriz[i][k] != 0.0)
+        {
+            float *temp = m->matriz[k];
+            m->matriz[k] = m->matriz[i];
+            m->matriz[i] = temp;
+
+            sucesso = 1;
+            break;
+        }
+    }
+
+    return sucesso;
 }
 
 void liberarMatriz(struct Matriz *m)
