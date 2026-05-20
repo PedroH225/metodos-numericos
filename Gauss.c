@@ -23,6 +23,8 @@ void executarGauss(struct Matriz *m);
 int remanejarMatriz(struct Matriz *m, int k);
 struct Result identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
 void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo);
+float* funcaoX(struct Matriz *m);
+void printX(float *x, int n);
 void pausar();
 
 int main() {
@@ -58,6 +60,9 @@ void executarGauss(struct Matriz *m) {
             imprimirMatriz(m);
         }
     }
+    float *result = funcaoX(m);
+    printX(result, m->numColunas - 1);
+    free(result);
 }
 
 void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo) {
@@ -167,6 +172,36 @@ void liberarMatriz(struct Matriz *m)
     }
 
     free(m->matriz);
+}
+
+float* funcaoX(struct Matriz *m)
+{
+    int n = m->numLinhas;
+
+    float *x = malloc(n * sizeof(float));
+
+    for (int i = n - 1; i >= 0; i--)
+    {
+        float soma = m->matriz[i][n]; // termo independente
+
+        for (int j = i + 1; j < n; j++)
+        {
+            soma -= m->matriz[i][j] * x[j];
+        }
+
+        x[i] = soma / m->matriz[i][i];
+    }
+
+    return x;
+}
+
+void printX(float *x, int n)
+{
+    printf("Resultado: \n");
+    for (int i = 0; i < n; i++)
+    {
+        printf("x%d = %.3f\n", i, x[i]);
+    }
 }
 
 void pausar() {
