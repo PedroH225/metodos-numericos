@@ -61,7 +61,7 @@ void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo) 
 }
 
 float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
-    if (m->matriz[k][k])
+    if (m->matriz[k][k] == 0.0)
     {
         int sucesso = remanejarMatriz(m, linhaAlvo);
 
@@ -72,7 +72,7 @@ float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
         }
     }
 
-    return m->matriz[k + 1][k] / m->matriz[k][k];
+    return m->matriz[linhaAlvo][k] / m->matriz[k][k];
 }
 
 int remanejarMatriz(struct Matriz *m, int linhaAlvo)
