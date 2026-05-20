@@ -40,6 +40,8 @@ void executarGauss(struct Matriz *m);
 int remanejarMatriz(struct Matriz *m, int k);
 struct Result identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
 void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo);
+float* substituicaoRegressiva(struct Matriz *m);
+void montarPolinomio(float *coef, int grau);
 void pausar();
 
 int main() {
@@ -49,24 +51,32 @@ int main() {
     adquirirPontos(&lista);
     exibirTabela(&lista);
 
-    pausar();
-
     criarMatriz(&lista, &matriz);
     preencherMatriz(&lista, &matriz);
+
+    printf("\nMatriz inicial: ");
     imprimirMatriz(&matriz);
 
+    printf("Executando eliminacao de Gauss... \n");
     executarGauss(&matriz);
 
+    float *coef = substituicaoRegressiva(&matriz);
+    montarPolinomio(coef, matriz.numLinhas - 1);
+    
+    free(coef);
     liberarMatriz(&matriz);
     free(lista.pontos);
     return 0;
 }
 
 void adquirirPontos(struct ListaPontos *lista) {
-    printf("Informe o grau da funcao: ");
+    while (lista->grau <= 0 || lista->grau > 5)
+    {
+    printf("\nInforme o grau da função(1-5): ");
     scanf("%i", &lista->grau);
+    }
     
-    printf("Informe o numero de pontos: ");
+    printf("\nInforme o numero de pontos: ");
     scanf("%i", &lista->tamanho);
     
     lista->pontos = malloc(lista->tamanho * sizeof(struct Ponto));
@@ -138,6 +148,7 @@ float calcularPotenciaXY(struct ListaPontos *lista, int potencia)
 
 void imprimirMatriz(struct Matriz *m)
 {
+    printf("\n");
     for (int i = 0; i < m->numLinhas; i++)
     {
         printf("|");
@@ -275,6 +286,48 @@ void liberarMatriz(struct Matriz *m)
     }
 
     free(m->matriz);
+}
+
+float* substituicaoRegressiva(struct Matriz *m)
+{
+    int n = m->numLinhas;
+
+    float *x = malloc(n * sizeof(float));
+
+    for (int i = n - 1; i >= 0; i--)
+    {
+        float soma = m->matriz[i][n]; // termo independente
+
+        for (int j = i + 1; j < n; j++)
+        {
+            soma -= m->matriz[i][j] * x[j];
+        }
+
+        x[i] = soma / m->matriz[i][i];
+    }
+
+    return x;
+}
+
+void montarPolinomio(float *coef, int grau)
+{
+    printf("Resultado: \n");
+    printf("P(x) = ");
+
+    for (int i = 0; i <= grau; i++)
+    {
+        if (i > 0)
+            printf(" + ");
+
+        printf("%.3f", coef[i]);
+
+        if (i == 1)
+            printf("x");
+        else if (i > 1)
+            printf("x^%d", i);
+    }
+
+    printf("\n");
 }
 
 void pausar() {
