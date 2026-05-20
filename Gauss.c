@@ -9,13 +9,19 @@ struct Matriz
     int numColunas;
 };
 
+struct Result
+{
+    int sucesso;
+    float valor;
+};
+
 void adquirirFuncoes(struct Matriz *matriz);
 void imprimirMatriz(struct Matriz *matriz);
 void criarMatriz(struct Matriz *matriz, int tamanhoLinha, int tamanhoColuna);
 void liberarMatriz(struct Matriz *m);
 void executarGauss(struct Matriz *m);
 int remanejarMatriz(struct Matriz *m, int k);
-float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
+struct Result identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo);
 void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo);
 void pausar();
 
@@ -37,8 +43,14 @@ void executarGauss(struct Matriz *m) {
         int linhaAlvo = k + 1;
         for (linhaAlvo; linhaAlvo < m->numLinhas; linhaAlvo++)
         {
+            struct Result result = identificarMultiplicador(m, k, linhaAlvo);
+            if (!result.sucesso)
+            {
+                printf("(K-%d)Pivô inexistente.", k+1);
+                return;
+            }
 
-            float multiplicador = identificarMultiplicador(m, k, linhaAlvo);
+            float multiplicador = result.valor;
 
             eliminarLinha(m, multiplicador, k, linhaAlvo);
 
@@ -55,13 +67,19 @@ void eliminarLinha(struct Matriz *m, float multiplicador, int k, int linhaAlvo) 
     }
 }
 
-float identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
+struct Result identificarMultiplicador(struct Matriz *m, int k, int linhaAlvo) {
+    struct Result result;
     if (m->matriz[k][k] == 0.0)
     {
-        remanejarMatriz(m, k);
-    }
+        result.sucesso = remanejarMatriz(m, k);
+        result.valor = 0.0;
+        return result;
+    } 
+    result.sucesso = 1;
+    result.valor = m->matriz[linhaAlvo][k] / m->matriz[k][k];
 
-    return m->matriz[linhaAlvo][k] / m->matriz[k][k];
+    return result;
+    
 }
 
 int remanejarMatriz(struct Matriz *m, int k)
@@ -100,11 +118,11 @@ void adquirirFuncoes(struct Matriz *matriz) {
         {
             if (j+1 == matriz->numColunas)
             {
-                printf("B^%d: ", i+1);
+                printf("B\%d: ", i+1);
             } 
             else 
             {
-                printf("x^%d: ", j);
+                printf("x%d: ", j+1);
             }
             scanf("%f", &matriz->matriz[i][j]); 
         }
